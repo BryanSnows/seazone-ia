@@ -1,0 +1,227 @@
+{
+  "name": "Sia — Sub-Workflow: Identificação do Corretor",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "b1c2d3e4-0001-4000-9000-100000000001",
+      "name": "Trigger — Execute Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_SPREADSHEET_ID_AQUI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Corretores",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0002-4000-9000-100000000002",
+      "name": "Buscar Corretor por Email",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [460, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_CREDENTIAL_ID_GOOGLE",
+          "name": "Google Sheets — Seazone"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-sub-001",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0003-4000-9000-100000000003",
+      "name": "Corretor Encontrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ret-001",
+              "name": "found",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "ret-002",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "ret-003",
+              "name": "nome_corretor",
+              "value": "={{ $json.nome_corretor || $json.nome || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ret-004",
+              "name": "creci",
+              "value": "={{ $json.creci || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ret-005",
+              "name": "ativo",
+              "value": "={{ $json.ativo !== false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0004-4000-9000-100000000004",
+      "name": "Retornar — Corretor Encontrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ret-006",
+              "name": "found",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "ret-007",
+              "name": "email",
+              "value": "={{ $('Trigger — Execute Workflow').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "ret-008",
+              "name": "mensagem",
+              "value": "Corretor não encontrado em nossa base de parceiros. Solicite o cadastro antes de enviar propostas.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1c2d3e4-0005-4000-9000-100000000005",
+      "name": "Retornar — Corretor Não Encontrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 420]
+    }
+  ],
+  "connections": {
+    "Trigger — Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Buscar Corretor por Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Corretor por Email": {
+      "main": [
+        [
+          {
+            "node": "Corretor Encontrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Corretor Encontrado?": {
+      "main": [
+        [
+          {
+            "node": "Retornar — Corretor Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retornar — Corretor Não Encontrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "id": "sia-sub-identificacao-001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "configure-after-import"
+  },
+  "pinData": {},
+  "versionId": "v1.0.0-seazone",
+  "tags": [
+    {
+      "id": "tag-seazone-001",
+      "name": "Seazone"
+    },
+    {
+      "id": "tag-sia-001",
+      "name": "Sia"
+    },
+    {
+      "id": "tag-sub-001",
+      "name": "Sub-Workflow"
+    }
+  ]
+}

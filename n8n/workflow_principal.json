@@ -1,0 +1,444 @@
+{
+  "name": "Sia — Portal de Expansão de Terrenos (Principal)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sia-terrenos",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook — Receber Proposta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "sia-terrenos-webhook-001"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-001",
+              "name": "nome_corretor",
+              "value": "={{ $json.body.nome_corretor }}",
+              "type": "string"
+            },
+            {
+              "id": "field-002",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "field-003",
+              "name": "descricao",
+              "value": "={{ $json.body.descricao }}",
+              "type": "string"
+            },
+            {
+              "id": "field-004",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Preparar Dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_SPREADSHEET_ID_AQUI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Corretores",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Verificar Corretor no Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [680, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_CREDENTIAL_ID_GOOGLE",
+          "name": "Google Sheets — Seazone"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-001",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Corretor Cadastrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-001",
+              "name": "success",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "err-002",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "err-003",
+              "name": "mensagem",
+              "value": "={{ 'Corretor não encontrado em nossa base. Por favor, entre em contato com nossa equipe para realizar seu cadastro antes de enviar propostas.' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-004",
+              "name": "codigo",
+              "value": "CORRETOR_NAO_CADASTRADO",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Erro — Corretor Não Cadastrado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 520]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Resposta — Não Cadastrado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 520],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": { "responseCode": 403 }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é a Sia, a Inteligência Artificial da Seazone especializada em análise imobiliária.\n\nAnalise a descrição do terreno abaixo e extraia as informações solicitadas.\n\n⚠️ RETORNE APENAS um JSON válido, sem texto adicional, sem blocos markdown, sem explicações:\n\n{\n  \"cidade\": \"nome exato da cidade mencionada\",\n  \"area_m2\": NUMERO_SEM_ASPAS (ex: 500),\n  \"valor\": NUMERO_SEM_ASPAS_EM_REAIS (ex: 2000000),\n  \"valor_por_m2\": NUMERO_CALCULADO (valor dividido por area_m2),\n  \"classificacao\": \"Interesse Imediato\" OU \"Manter em Base\"\n}\n\nRegras de classificação:\n- \"Interesse Imediato\": SOMENTE se a cidade for exatamente uma destas: Florianópolis, Balneário Camboriú, Itapema, Bombinhas, Porto Belo, Tijucas, Governador Celso Ramos\n- \"Manter em Base\": qualquer outra cidade\n\nSe um campo não for mencionado, use null.\nSe o valor for mencionado em \"milhões\" (ex: 2 milhões), converta para número inteiro (ex: 2000000).\n\nDescrição do terreno:\n{{ $('Preparar Dados').item.json.descricao }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
+      "name": "Sia — Analisar Terreno",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.1,
+          "maxTokens": 512
+        }
+      },
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "name": "Groq — Sia Brain",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [1120, 120],
+      "credentials": {
+        "groqApi": {
+          "id": "SEU_CREDENTIAL_ID_GROQ",
+          "name": "Groq API — Seazone"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Recuperar dados das etapas anteriores ──────────────────────────────\nconst dadosForm = $('Preparar Dados').first().json;\nconst aiRaw     = $input.first().json.text || $input.first().json.output || '';\n\n// ── Parsear resposta JSON da IA ────────────────────────────────────────\nlet terreno = { cidade: null, area_m2: null, valor: null, valor_por_m2: null, classificacao: null };\n\ntry {\n  const match = aiRaw.match(/\\{[\\s\\S]*\\}/);\n  if (match) terreno = JSON.parse(match[0]);\n} catch (e) {\n  terreno.classificacao = 'Manter em Base';\n}\n\n// ── Normalizar classificação: detectar cidades prioritárias ────────────\nconst cidadesAlta = [\n  'florianopolis', 'florianópolis',\n  'balneario camboriu', 'balneário camboriú',\n  'itapema', 'bombinhas',\n  'porto belo', 'governador celso ramos',\n  'tijucas'\n];\n\nfunction normalizar(str) {\n  return (str || '')\n    .toLowerCase()\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .trim();\n}\n\nconst cidadeNorm = normalizar(terreno.cidade || '');\nconst isAlta     = cidadesAlta.some(c => cidadeNorm.includes(normalizar(c)));\n\nconst classificacao = isAlta ? 'Interesse Imediato' : 'Manter em Base';\nconst prioridade    = isAlta ? 'Alta' : 'Baixa';\n\n// ── Calcular valor/m² se não retornado pela IA ─────────────────────────\nif (terreno.area_m2 && terreno.valor && !terreno.valor_por_m2) {\n  terreno.valor_por_m2 = Math.round(terreno.valor / terreno.area_m2);\n}\n\n// ── Montar mensagem personalizada da Sia ───────────────────────────────\nlet mensagem, status;\n\nif (isAlta) {\n  mensagem = `Excelente! Já encaminhei sua proposta para nosso time de expansão. ` +\n             `Seu terreno${terreno.cidade ? ' em ' + terreno.cidade : ''}` +\n             `${terreno.area_m2 ? ' com ' + terreno.area_m2 + 'm²' : ''} ` +\n             `demonstra grande potencial para nossos projetos!`;\n  status = 'success';\n} else {\n  mensagem = `No momento não estamos operando nesta região, mas guardaremos seu contato.` +\n             `${terreno.cidade ? ' Entraremos em contato quando expandirmos para ' + terreno.cidade + '.' : ''}`;\n  status = 'info';\n}\n\n// ── Construir objeto de retorno completo ───────────────────────────────\nreturn [{\n  json: {\n    // Para Sheets — aba Terrenos\n    nome_corretor:  dadosForm.nome_corretor,\n    email:          dadosForm.email,\n    descricao:      dadosForm.descricao,\n    cidade:         terreno.cidade,\n    area_m2:        terreno.area_m2,\n    valor:          terreno.valor,\n    valor_por_m2:   terreno.valor_por_m2,\n    classificacao:  classificacao,\n    prioridade:     prioridade,\n    timestamp:      dadosForm.timestamp,\n    ia_raw:         aiRaw,\n\n    // Para resposta ao frontend\n    response: {\n      success:        true,\n      status:         status,\n      prioridade:     prioridade,\n      classificacao:  classificacao,\n      mensagem:       mensagem,\n      dados: {\n        cidade:      terreno.cidade,\n        area_m2:     terreno.area_m2,\n        valor:       terreno.valor,\n        valor_por_m2: terreno.valor_por_m2\n      },\n      corretor: dadosForm.nome_corretor\n    }\n  }\n}];\n"
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Processar Resposta da IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_SPREADSHEET_ID_AQUI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Terrenos",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Salvar Terreno no Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1560, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_CREDENTIAL_ID_GOOGLE",
+          "name": "Google Sheets — Seazone"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_SPREADSHEET_ID_AQUI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Logs",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Salvar Log no Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1780, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SEU_CREDENTIAL_ID_GOOGLE",
+          "name": "Google Sheets — Seazone"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Processar Resposta da IA').item.json.response) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Retornar Veredito Sia",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2000, 300]
+    }
+  ],
+  "connections": {
+    "Webhook — Receber Proposta": {
+      "main": [
+        [
+          {
+            "node": "Preparar Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Dados": {
+      "main": [
+        [
+          {
+            "node": "Verificar Corretor no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Corretor no Sheets": {
+      "main": [
+        [
+          {
+            "node": "Corretor Cadastrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Corretor Cadastrado?": {
+      "main": [
+        [
+          {
+            "node": "Sia — Analisar Terreno",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Erro — Corretor Não Cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Erro — Corretor Não Cadastrado": {
+      "main": [
+        [
+          {
+            "node": "Resposta — Não Cadastrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq — Sia Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sia — Analisar Terreno",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sia — Analisar Terreno": {
+      "main": [
+        [
+          {
+            "node": "Processar Resposta da IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Resposta da IA": {
+      "main": [
+        [
+          {
+            "node": "Salvar Terreno no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Terreno no Sheets": {
+      "main": [
+        [
+          {
+            "node": "Salvar Log no Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar Log no Sheets": {
+      "main": [
+        [
+          {
+            "node": "Retornar Veredito Sia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "id": "sia-workflow-principal-001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "configure-after-import"
+  },
+  "pinData": {},
+  "versionId": "v1.0.0-seazone",
+  "tags": [
+    {
+      "id": "tag-seazone-001",
+      "name": "Seazone"
+    },
+    {
+      "id": "tag-sia-001",
+      "name": "Sia"
+    },
+    {
+      "id": "tag-terrenos-001",
+      "name": "Terrenos"
+    }
+  ]
+}

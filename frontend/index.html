@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Sia — Expansão de Terrenos | Seazone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="logo-wrap">
+        <div class="logo-icon">🌊</div>
+        <span class="logo-text">Seazone</span>
+      </div>
+      <div class="logo-sub">Powered by Sia — IA Imobiliária</div>
+      <p class="tagline">
+        Envie sua oportunidade de terreno e receba o veredito da nossa
+        inteligência artificial em segundos.
+      </p>
+    </header>
+
+    <!-- Step indicator -->
+    <div class="steps" id="step-bar">
+      <div class="step active" id="step1">
+        <span class="step-num">1</span>
+        <span>Preencha</span>
+      </div>
+      <div class="step-connector" id="conn1"></div>
+      <div class="step" id="step2">
+        <span class="step-num">2</span>
+        <span>Processando</span>
+      </div>
+      <div class="step-connector" id="conn2"></div>
+      <div class="step" id="step3">
+        <span class="step-num">3</span>
+        <span>Resultado</span>
+      </div>
+    </div>
+
+    <!-- Form card -->
+    <div class="card" id="form-card">
+      <h2>Enviar Oportunidade</h2>
+      <p class="sub">
+        Descreva o terreno com o máximo de detalhes — a Sia cuida do resto.
+      </p>
+
+      <form id="sia-form" novalidate>
+        <div class="form-group">
+          <label for="nome_corretor">Nome do Corretor</label>
+          <input
+            type="text"
+            id="nome_corretor"
+            name="nome_corretor"
+            placeholder="Ex: João Silva"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">E-mail Profissional</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="joao@imobiliaria.com.br"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="descricao">Descrição do Terreno</label>
+          <textarea
+            id="descricao"
+            name="descricao"
+            required
+            placeholder="Ex: Tenho um terreno de 500m² em Florianópolis, frente mar, por R$ 2 milhões. Localizado no bairro Jurerê Internacional, documentação em dia."
+          ></textarea>
+          <p class="hint">
+            Inclua: cidade, área (m²), valor pedido e diferenciais do terreno.
+          </p>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-enviar">
+          Enviar para a Sia ✦
+        </button>
+
+        <div class="error-msg" id="error-msg"></div>
+      </form>
+    </div>
+
+    <!-- Loading card -->
+    <div class="card" id="loading-card">
+      <div class="sia-avatar">🤖</div>
+      <div class="sia-title">Sia está analisando sua proposta</div>
+      <div class="sia-subtitle">
+        Aguarde enquanto processamos os dados do terreno
+      </div>
+
+      <ul class="progress-steps" id="progress-list">
+        <li id="ps-1">
+          <div class="ps-icon">📡</div>
+          <span>Recebendo dados do formulário</span>
+        </li>
+        <li id="ps-2">
+          <div class="ps-icon">🔍</div>
+          <span>Verificando cadastro do corretor</span>
+        </li>
+        <li id="ps-3">
+          <div class="ps-icon">🧠</div>
+          <span>Sia extraindo informações do terreno</span>
+        </li>
+        <li id="ps-4">
+          <div class="ps-icon">📐</div>
+          <span>Calculando valor por m²</span>
+        </li>
+        <li id="ps-5">
+          <div class="ps-icon">⚖️</div>
+          <span>Classificando interesse da Seazone</span>
+        </li>
+        <li id="ps-6">
+          <div class="ps-icon">📋</div>
+          <span>Salvando na base de dados</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Result card -->
+    <div class="card" id="result-card">
+      <div id="verdict-area"></div>
+      <div class="data-grid" id="data-grid"></div>
+      <button class="btn-reset" id="btn-reset">
+        ← Enviar outra oportunidade
+      </button>
+    </div>
+
+    <footer>
+      © 2026 Seazone · Portal Sia de Expansão de Terrenos · Versão 1.0
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
