@@ -58,38 +58,18 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "documentId": {
+        "workflowId": {
           "__rl": true,
-          "value": "SEU_SPREADSHEET_ID_AQUI",
+          "value": "SEU_SUB_WORKFLOW_ID",
           "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Corretores",
-          "mode": "name"
-        },
-        "filtersUI": {
-          "values": [
-            {
-              "lookupColumn": "email",
-              "lookupValue": "={{ $json.email }}"
-            }
-          ]
         },
         "options": {}
       },
       "id": "a1b2c3d4-0003-4000-8000-000000000003",
-      "name": "Verificar Corretor no Sheets",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [680, 300],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "SEU_CREDENTIAL_ID_GOOGLE",
-          "name": "Google Sheets — Seazone"
-        }
-      }
+      "name": "Identificar Corretor (Sub-Workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [680, 300]
     },
     {
       "parameters": {
@@ -102,12 +82,11 @@
           "conditions": [
             {
               "id": "cond-001",
-              "leftValue": "={{ $json.email }}",
-              "rightValue": "",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
               "operator": {
-                "type": "string",
-                "operation": "exists",
-                "singleValue": true
+                "type": "boolean",
+                "operation": "equals"
               }
             }
           ],
@@ -310,14 +289,14 @@
       "main": [
         [
           {
-            "node": "Verificar Corretor no Sheets",
+            "node": "Identificar Corretor (Sub-Workflow)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Verificar Corretor no Sheets": {
+    "Identificar Corretor (Sub-Workflow)": {
       "main": [
         [
           {

@@ -164,6 +164,8 @@ https://docs.google.com/spreadsheets/d/SEU_ID_AQUI/edit
 
 Após importar, clique nos nós do Google Sheets e Groq e vincule as credenciais pelo dropdown. Configure também o **Spreadsheet ID** nos nós do Google Sheets.
 
+Após publicar o sub-workflow (passo 4), anote o ID numérico dele (aparece na URL do N8N: `.../workflow/123`). No workflow principal, abra o nó **"Identificar Corretor (Sub-Workflow)"** e selecione o sub-workflow pelo dropdown — ou substitua `SEU_SUB_WORKFLOW_ID` no JSON pelo ID real antes de importar.
+
 ---
 
 ### 4. Publicar os Workflows
