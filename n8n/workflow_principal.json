@@ -141,18 +141,15 @@
     },
     {
       "parameters": {
-        "options": {}
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": { "responseCode": 403 }
       },
       "id": "a1b2c3d4-0006-4000-8000-000000000006",
       "name": "Resposta — Não Cadastrado",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [1120, 520],
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($json) }}",
-        "options": { "responseCode": 403 }
-      }
+      "position": [1120, 520]
     },
     {
       "parameters": {
@@ -188,7 +185,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// ── Recuperar dados das etapas anteriores ──────────────────────────────\nconst dadosForm = $('Preparar Dados').first().json;\nconst aiRaw     = $input.first().json.text || $input.first().json.output || '';\n\n// ── Parsear resposta JSON da IA ────────────────────────────────────────\nlet terreno = { cidade: null, area_m2: null, valor: null, valor_por_m2: null, classificacao: null };\n\ntry {\n  const match = aiRaw.match(/\\{[\\s\\S]*\\}/);\n  if (match) terreno = JSON.parse(match[0]);\n} catch (e) {\n  terreno.classificacao = 'Manter em Base';\n}\n\n// ── Normalizar classificação: detectar cidades prioritárias ────────────\nconst cidadesAlta = [\n  'florianopolis', 'florianópolis',\n  'balneario camboriu', 'balneário camboriú',\n  'itapema', 'bombinhas',\n  'porto belo', 'governador celso ramos',\n  'tijucas'\n];\n\nfunction normalizar(str) {\n  return (str || '')\n    .toLowerCase()\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .trim();\n}\n\nconst cidadeNorm = normalizar(terreno.cidade || '');\nconst isAlta     = cidadesAlta.some(c => cidadeNorm.includes(normalizar(c)));\n\nconst classificacao = isAlta ? 'Interesse Imediato' : 'Manter em Base';\nconst prioridade    = isAlta ? 'Alta' : 'Baixa';\n\n// ── Calcular valor/m² se não retornado pela IA ─────────────────────────\nif (terreno.area_m2 && terreno.valor && !terreno.valor_por_m2) {\n  terreno.valor_por_m2 = Math.round(terreno.valor / terreno.area_m2);\n}\n\n// ── Montar mensagem personalizada da Sia ───────────────────────────────\nlet mensagem, status;\n\nif (isAlta) {\n  mensagem = `Excelente! Já encaminhei sua proposta para nosso time de expansão. ` +\n             `Seu terreno${terreno.cidade ? ' em ' + terreno.cidade : ''}` +\n             `${terreno.area_m2 ? ' com ' + terreno.area_m2 + 'm²' : ''} ` +\n             `demonstra grande potencial para nossos projetos!`;\n  status = 'success';\n} else {\n  mensagem = `No momento não estamos operando nesta região, mas guardaremos seu contato.` +\n             `${terreno.cidade ? ' Entraremos em contato quando expandirmos para ' + terreno.cidade + '.' : ''}`;\n  status = 'info';\n}\n\n// ── Construir objeto de retorno completo ───────────────────────────────\nreturn [{\n  json: {\n    // Para Sheets — aba Terrenos\n    nome_corretor:  dadosForm.nome_corretor,\n    email:          dadosForm.email,\n    descricao:      dadosForm.descricao,\n    cidade:         terreno.cidade,\n    area_m2:        terreno.area_m2,\n    valor:          terreno.valor,\n    valor_por_m2:   terreno.valor_por_m2,\n    classificacao:  classificacao,\n    prioridade:     prioridade,\n    timestamp:      dadosForm.timestamp,\n    ia_raw:         aiRaw,\n\n    // Para resposta ao frontend\n    response: {\n      success:        true,\n      status:         status,\n      prioridade:     prioridade,\n      classificacao:  classificacao,\n      mensagem:       mensagem,\n      dados: {\n        cidade:      terreno.cidade,\n        area_m2:     terreno.area_m2,\n        valor:       terreno.valor,\n        valor_por_m2: terreno.valor_por_m2\n      },\n      corretor: dadosForm.nome_corretor\n    }\n  }\n}];\n"
+        "jsCode": "// ── Recuperar dados das etapas anteriores ──────────────────────────────\nconst dadosForm = $('Preparar Dados').first().json;\nconst aiRaw     = $input.first().json.text || $input.first().json.output || '';\n\n// ── Parsear resposta JSON da IA ────────────────────────────────────────\nlet terreno = { cidade: null, area_m2: null, valor: null, valor_por_m2: null, classificacao: null };\n\ntry {\n  const match = aiRaw.match(/\\{[\\s\\S]*\\}/);\n  if (match) terreno = JSON.parse(match[0]);\n} catch (e) {\n  terreno.classificacao = 'Manter em Base';\n}\n\n// ── Normalizar classificação: detectar cidades prioritárias ────────────\nconst cidadesAlta = [\n  'florianopolis', 'florianópolis',\n  'balneario camboriu', 'balneário camboriú',\n  'itapema', 'bombinhas',\n  'porto belo', 'governador celso ramos',\n  'tijucas'\n];\n\nfunction normalizar(str) {\n  return (str || '')\n    .toLowerCase()\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .trim();\n}\n\nconst cidadeNorm = normalizar(terreno.cidade || '');\nconst isAlta     = cidadesAlta.some(c => cidadeNorm.includes(normalizar(c)));\n\nconst classificacao = isAlta ? 'Interesse Imediato' : 'Manter em Base';\nconst prioridade    = isAlta ? 'Alta' : 'Baixa';\n\n// ── Calcular valor/m² se não retornado pela IA ─────────────────────────\nif (terreno.area_m2 && terreno.valor && !terreno.valor_por_m2) {\n  terreno.valor_por_m2 = Math.round(terreno.valor / terreno.area_m2);\n}\n\n// ── Montar mensagem personalizada da Sia ───────────────────────────────\nlet mensagem, status;\n\nif (isAlta) {\n  mensagem = `Excelente! Já encaminhei sua proposta para nosso time de expansão. ` +\n             `Seu terreno${terreno.cidade ? ' em ' + terreno.cidade : ''}` +\n             `${terreno.area_m2 ? ' com ' + terreno.area_m2 + 'm²' : ''} ` +\n             `demonstra grande potencial para nossos projetos!`;\n  status = 'success';\n} else {\n  mensagem = `No momento não estamos operando nesta região, mas guardaremos seu contato.` +\n             `${terreno.cidade ? ' Entraremos em contato quando expandirmos para ' + terreno.cidade + '.' : ''}`;\n  status = 'info';\n}\n\n// ── Construir objeto de retorno completo ───────────────────────────────\nconst responseObj = {\n  success:        true,\n  status:         status,\n  prioridade:     prioridade,\n  classificacao:  classificacao,\n  mensagem:       mensagem,\n  dados: {\n    cidade:      terreno.cidade,\n    area_m2:     terreno.area_m2,\n    valor:       terreno.valor,\n    valor_por_m2: terreno.valor_por_m2\n  },\n  corretor: dadosForm.nome_corretor\n};\n\nreturn [{\n  json: {\n    // Para Sheets — aba Terrenos\n    nome_corretor:  dadosForm.nome_corretor,\n    email:          dadosForm.email,\n    descricao:      dadosForm.descricao,\n    cidade:         terreno.cidade,\n    area_m2:        terreno.area_m2,\n    valor:          terreno.valor,\n    valor_por_m2:   terreno.valor_por_m2,\n    classificacao:  classificacao,\n    prioridade:     prioridade,\n    timestamp:      dadosForm.timestamp,\n    ia_raw:         aiRaw,\n\n    // Para resposta ao frontend\n    response:     responseObj,\n    responseJson: JSON.stringify(responseObj)\n  }\n}];\n"
       },
       "id": "a1b2c3d4-0009-4000-8000-000000000009",
       "name": "Processar Resposta da IA",
@@ -261,7 +258,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify($('Processar Resposta da IA').item.json.response) }}",
+        "responseBody": "={{ $('Processar Resposta da IA').first().json.responseJson }}",
         "options": {
           "responseCode": 200
         }

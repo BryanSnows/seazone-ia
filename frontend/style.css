@@ -35,7 +35,6 @@ body {
   padding: 32px 16px 64px;
 }
 
-/* ─── Header ─── */
 header {
   text-align: center;
   margin-bottom: 40px;
@@ -83,7 +82,6 @@ header p.tagline {
   max-width: 420px;
 }
 
-/* ─── Step bar ─── */
 .steps {
   display: flex;
   align-items: center;
@@ -151,7 +149,6 @@ header p.tagline {
   background: var(--primary);
 }
 
-/* ─── Cards ─── */
 .card {
   width: 100%;
   max-width: 600px;
@@ -175,7 +172,6 @@ header p.tagline {
   margin-bottom: 28px;
 }
 
-/* ─── Form ─── */
 .form-group {
   margin-bottom: 20px;
 }
@@ -259,7 +255,6 @@ textarea {
   cursor: not-allowed;
 }
 
-/* ─── Loading ─── */
 #loading-card {
   display: none;
 }
@@ -363,7 +358,6 @@ textarea {
   }
 }
 
-/* ─── Result ─── */
 #result-card {
   display: none;
 }
@@ -496,7 +490,6 @@ textarea {
   color: var(--primary);
 }
 
-/* ─── Error ─── */
 .error-msg {
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.4);
@@ -508,7 +501,6 @@ textarea {
   display: none;
 }
 
-/* ─── Footer ─── */
 footer {
   margin-top: 40px;
   font-size: 12px;
@@ -516,7 +508,6 @@ footer {
   text-align: center;
 }
 
-/* ─── Responsive ─── */
 @media (max-width: 480px) {
   .card {
     padding: 24px;

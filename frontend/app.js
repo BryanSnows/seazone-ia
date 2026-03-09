@@ -1,8 +1,4 @@
-// ─── Config ───────────────────────────────────────────────────────────────────
-// Altere para a URL real do seu N8N webhook após importar o workflow
 const WEBHOOK_URL = "http://localhost:5678/webhook/sia-terrenos";
-
-// ─── State ────────────────────────────────────────────────────────────────────
 const formCard = document.getElementById("form-card");
 const loadingCard = document.getElementById("loading-card");
 const resultCard = document.getElementById("result-card");
@@ -11,8 +7,6 @@ const errorMsg = document.getElementById("error-msg");
 const btnEnviar = document.getElementById("btn-enviar");
 
 let progressTimer = null;
-
-// ─── Step bar ─────────────────────────────────────────────────────────────────
 function setStep(n) {
   for (let i = 1; i <= 3; i++) {
     const s = document.getElementById(`step${i}`);
@@ -23,8 +17,6 @@ function setStep(n) {
         "step-connector" + (i < n ? " done" : i === n ? " partial" : "");
   }
 }
-
-// ─── Progress animation ───────────────────────────────────────────────────────
 function animateProgress() {
   const steps = [
     { id: "ps-1", delay: 300 },
@@ -73,8 +65,6 @@ function finishProgress() {
     li.querySelector(".ps-icon").textContent = "✓";
   });
 }
-
-// ─── Show / Hide ──────────────────────────────────────────────────────────────
 function showLoading() {
   formCard.style.display = "none";
   resultCard.style.display = "none";
@@ -107,8 +97,6 @@ function showError(msg) {
   errorMsg.textContent = msg;
   errorMsg.style.display = msg ? "block" : "none";
 }
-
-// ─── Build result ─────────────────────────────────────────────────────────────
 function formatCurrency(val) {
   if (!val && val !== 0) return "—";
   return new Intl.NumberFormat("pt-BR", {
@@ -179,8 +167,6 @@ function buildResult(data) {
     </div>
   `;
 }
-
-// ─── Form Submit ──────────────────────────────────────────────────────────────
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   showError("");
@@ -212,12 +198,23 @@ form.addEventListener("submit", async (e) => {
       body: JSON.stringify({ nome_corretor: nome, email, descricao }),
     });
 
+    let data;
+    try {
+      data = await response.json();
+    } catch (e) {
+      throw new Error(
+        `Este e-mail não está cadastrado como corretor parceiro. Entre em contato com a Seazone para realizar seu cadastro.`,
+      );
+    }
     if (!response.ok) {
-      const errBody = await response.text();
-      throw new Error(`Servidor retornou ${response.status}: ${errBody}`);
+      if (data && data.mensagem) {
+        showResult(data);
+        return;
+      }
+      throw new Error(`Servidor retornou ${response.status}.`);
     }
 
-    showResult(await response.json());
+    showResult(data);
   } catch (err) {
     loadingCard.style.display = "none";
     formCard.style.display = "block";
@@ -233,9 +230,5 @@ form.addEventListener("submit", async (e) => {
     }
   }
 });
-
-// ─── Reset ────────────────────────────────────────────────────────────────────
 document.getElementById("btn-reset").addEventListener("click", showForm);
-
-// Init
 setStep(1);
